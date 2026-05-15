@@ -1,0 +1,909 @@
+<html lang="en"></html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lumière | Online Art Gallery Management System</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        gold: {
+                            400: '#D4AF37',
+                            500: '#C5A028',
+                            600: '#B08D1F',
+                        },
+                        dark: {
+                            900: '#0f0f0f',
+                            800: '#1a1a1a',
+                            700: '#2d2d2d',
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Lato"', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-out forwards',
+                        'slide-up': 'slideUp 0.5s ease-out forwards',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1a1a1a; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #444; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #D4AF37; 
+        }
+
+        /* Glassmorphism utilities */
+        .glass {
+            background: rgba(26, 26, 26, 0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .card-hover-effect {
+            transition: all 0.3s ease;
+        }
+        .card-hover-effect:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.15);
+        }
+    </style>
+</head>
+<body class="bg-dark-900 text-gray-200 font-sans min-h-screen flex flex-col">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 glass text-white transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo -->
+                <div class="flex-shrink-0 cursor-pointer" onclick="navigateTo('home')">
+                    <h1 class="font-serif text-3xl text-gold-400 tracking-wider">LUMIÈRE</h1>
+                    <p class="text-xs text-gray-400 tracking-[0.2em] uppercase">Gallery Management</p>
+                </div>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-8">
+                        <button onclick="navigateTo('home')" class="hover:text-gold-400 px-3 py-2 rounded-md text-sm font-medium transition-colors">Home</button>
+                        <button onclick="navigateTo('shop')" class="hover:text-gold-400 px-3 py-2 rounded-md text-sm font-medium transition-colors">Art in Sale</button>
+                        <button onclick="navigateTo('new-art')" class="hover:text-gold-400 px-3 py-2 rounded-md text-sm font-medium transition-colors">New Art</button>
+                        <button onclick="navigateTo('about')" class="hover:text-gold-400 px-3 py-2 rounded-md text-sm font-medium transition-colors">About Us</button>
+                        <button onclick="navigateTo('contact')" class="hover:text-gold-400 px-3 py-2 rounded-md text-sm font-medium transition-colors">Contact Us</button>
+                    </div>
+                </div>
+
+                <!-- User Actions -->
+                <div class="hidden md:flex items-center space-x-4">
+                    <div id="auth-buttons">
+                        <button onclick="openModal('login-modal')" class="text-gray-300 hover:text-white mr-4">Login</button>
+                        <button onclick="openModal('register-modal')" class="bg-gold-600 hover:bg-gold-500 text-white px-5 py-2 rounded-full text-sm font-semibold transition-all shadow-lg hover:shadow-gold-500/30">Join Free</button>
+                    </div>
+                    
+                    <div id="user-menu" class="hidden flex items-center space-x-4 relative">
+                        <span id="welcome-msg" class="text-sm text-gold-400"></span>
+                        <div class="relative group">
+                            <button class="text-gray-300 hover:text-white">
+                                <i class="fas fa-user-circle text-2xl"></i>
+                            </button>
+                            <div class="absolute right-0 mt-2 w-48 bg-dark-800 rounded-md shadow-lg py-1 opacity-0 group-hover:opacity-100 transition-opacity border border-gray-700">
+                                <a href="#" id="dashboard-link" class="block px-4 py-2 text-sm hover:bg-dark-700">Dashboard</a>
+                                <a href="#" onclick="logout()" class="block px-4 py-2 text-sm text-red-400 hover:bg-dark-700">Logout</a>
+                            </div>
+                        </div>
+                        <div class="relative cursor-pointer" onclick="navigateTo('checkout')">
+                            <i class="fas fa-shopping-cart text-xl hover:text-gold-400"></i>
+                            <span id="cart-count" class="absolute -top-2 -right-2 bg-red-600 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mobile menu button -->
+                <div class="-mr-2 flex md:hidden">
+                    <button onclick="toggleMobileMenu()" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-white hover:bg-dark-700 focus:outline-none">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div class="md:hidden hidden bg-dark-800 border-b border-gray-700" id="mobile-menu">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <button onclick="navigateTo('home'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-gray-300 hover:text-white hover:bg-dark-700">Home</button>
+                <button onclick="navigateTo('shop'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-gray-300 hover:text-white hover:bg-dark-700">Art in Sale</button>
+                <button onclick="navigateTo('new-art'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-gray-300 hover:text-white hover:bg-dark-700">New Art</button>
+                <button onclick="navigateTo('about'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-gray-300 hover:text-white hover:bg-dark-700">About Us</button>
+                <button onclick="navigateTo('contact'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-gray-300 hover:text-white hover:bg-dark-700">Contact Us</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main id="main-container" class="flex-grow pt-20">
+        
+        <!-- SECTION: HOME -->
+        <section id="home-section" class="animate-fade-in">
+            <!-- Hero -->
+            <div class="relative h-[90vh] flex items-center justify-center overflow-hidden">
+                <div class="absolute inset-0 z-0">
+                    <img src="https://picsum.photos/seed/museum/1920/1080" alt="Art Background" class="w-full h-full object-cover opacity-40">
+                    <div class="absolute inset-0 bg-gradient-to-t from-dark-900 via-dark-900/50 to-transparent"></div>
+                </div>
+                
+                <div class="relative z-10 text-center px-4 max-w-4xl mx-auto">
+                    <h2 class="text-gold-400 text-lg tracking-[0.3em] uppercase mb-4 animate-slide-up">Exclusive Collection</h2>
+                    <h1 class="font-serif text-5xl md:text-7xl text-white mb-6 animate-slide-up" style="animation-delay: 0.1s;">Discover Timeless <br><span class="italic text-gold-500">Masterpieces</span></h1>
+                    <p class="text-gray-300 text-lg md:text-xl mb-10 max-w-2xl mx-auto animate-slide-up" style="animation-delay: 0.2s;">
+                        Purchase paintings, scriptures, and models from the comfort of your home. Free registration, home delivery, and a curated experience without the pressure.
+                    </p>
+                    <div class="flex flex-col sm:flex-row justify-center gap-4 animate-slide-up" style="animation-delay: 0.3s;">
+                        <button onclick="navigateTo('shop')" class="bg-gold-600 hover:bg-gold-500 text-white px-8 py-4 rounded-sm text-lg font-semibold transition-all shadow-lg hover:shadow-gold-500/20">
+                            Browse Collection
+                        </button>
+                        <button onclick="openModal('register-modal')" class="border border-gray-400 hover:border-gold-400 text-white px-8 py-4 rounded-sm text-lg font-semibold transition-all">
+                            Create Your Portfolio
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Features Strip -->
+            <div class="bg-dark-800 py-12 border-b border-gray-800">
+                <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+                    <div class="p-4">
+                        <i class="fas fa-shipping-fast text-3xl text-gold-500 mb-4"></i>
+                        <h3 class="font-serif text-xl text-white mb-2">Free Home Delivery</h3>
+                        <p class="text-gray-400 text-sm">Receive your precious art directly at your doorstep at no extra cost.</p>
+                    </div>
+                    <div class="p-4">
+                        <i class="fas fa-search-dollar text-3xl text-gold-500 mb-4"></i>
+                        <h3 class="font-serif text-xl text-white mb-2">Efficient Searching</h3>
+                        <p class="text-gray-400 text-sm">Instant search across 5000+ artworks. Find exactly what you envision.</p>
+                    </div>
+                    <div class="p-4">
+                        <i class="fas fa-balance-scale text-3xl text-gold-500 mb-4"></i>
+                        <h3 class="font-serif text-xl text-white mb-2">No Pressure</h3>
+                        <p class="text-gray-400 text-sm">Explore at your own pace. Take your time to decide. Zero obligation.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: SHOP -->
+        <section id="shop-section" class="hidden max-w-7xl mx-auto px-4 py-12 animate-fade-in">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-8">
+                <h2 class="font-serif text-4xl text-white">Art in Sale</h2>
+                <div class="relative mt-4 md:mt-0 w-full md:w-64">
+                    <input type="text" id="search-input" onkeyup="renderShopItems()" placeholder="Search artworks..." class="w-full bg-dark-800 border border-gray-700 text-white px-4 py-2 rounded-sm focus:outline-none focus:border-gold-500">
+                    <i class="fas fa-search absolute right-3 top-3 text-gray-500"></i>
+                </div>
+            </div>
+            
+            <div id="shop-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                <!-- Items injected via JS -->
+            </div>
+        </section>
+
+        <!-- SECTION: NEW ART -->
+        <section id="new-art-section" class="hidden max-w-7xl mx-auto px-4 py-12 animate-fade-in">
+            <div class="text-center mb-12">
+                <h2 class="font-serif text-4xl text-white mb-4">Recently Added</h2>
+                <p class="text-gray-400">Check out the latest additions to our collection.</p>
+            </div>
+            <div id="new-art-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Injected via JS -->
+            </div>
+        </section>
+
+        <!-- SECTION: CUSTOMER DASHBOARD -->
+        <section id="customer-dashboard" class="hidden max-w-7xl mx-auto px-4 py-12 animate-fade-in">
+            <h2 class="font-serif text-4xl text-white mb-8">Customer Dashboard</h2>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+                <!-- Sidebar -->
+                <div class="lg:col-span-1 space-y-4">
+                    <button onclick="switchDashTab('portfolio')" class="dash-tab w-full text-left px-4 py-3 rounded bg-dark-800 border-l-4 border-gold-500 text-gold-400">
+                        <i class="fas fa-user-pen mr-2"></i> My Portfolio
+                    </button>
+                    <button onclick="switchDashTab('purchases')" class="dash-tab w-full text-left px-4 py-3 rounded bg-dark-800 border-l-4 border-transparent hover:border-gray-500 text-gray-300">
+                        <i class="fas fa-box mr-2"></i> Purchased Art
+                    </button>
+                    <button onclick="switchDashTab('sell-request')" class="dash-tab w-full text-left px-4 py-3 rounded bg-dark-800 border-l-4 border-transparent hover:border-gray-500 text-gray-300">
+                        <i class="fas fa-file-contract mr-2"></i> Sell Request
+                    </button>
+                    <button onclick="switchDashTab('notifications')" class="dash-tab w-full text-left px-4 py-3 rounded bg-dark-800 border-l-4 border-transparent hover:border-gray-500 text-gray-300">
+                        <i class="fas fa-bell mr-2"></i> Notifications
+                    </button>
+                </div>
+
+                <!-- Content Area -->
+                <div class="lg:col-span-3 bg-dark-800 p-8 rounded shadow-inner min-h-[500px]">
+                    
+                    <!-- Portfolio Tab -->
+                    <div id="tab-portfolio" class="dash-content">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="font-serif text-2xl text-white">My Artwork Portfolio</h3>
+                            <button onclick="openModal('upload-modal')" class="bg-dark-700 hover:bg-gold-600 text-white px-4 py-2 rounded text-sm transition-colors">
+                                <i class="fas fa-upload mr-2"></i> Upload Art
+                            </button>
+                        </div>
+                        <p class="text-gray-400 mb-6">Upload your own masterpieces to the gallery for sale. Admin approval is required.</p>
+                        <div id="portfolio-list" class="space-y-4">
+                            <!-- Dummy Portfolio -->
+                            <div class="flex items-center p-4 bg-dark-700 rounded border border-gray-600">
+                                <div class="w-16 h-16 bg-gray-500 rounded mr-4 flex-shrink-0"></div>
+                                <div>
+                                    <h4 class="text-white font-serif">Untitled Abstract #1</h4>
+                                    <p class="text-xs text-gold-400">Awaiting Approval</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Purchases Tab -->
+                    <div id="tab-purchases" class="dash-content hidden">
+                        <h3 class="font-serif text-2xl text-white mb-6">My Collection</h3>
+                        <div class="text-center text-gray-500 py-10">
+                            <i class="fas fa-shopping-bag text-4xl mb-4"></i>
+                            <p>You haven't purchased any art yet.</p>
+                            <button onclick="navigateTo('shop')" class="mt-4 text-gold-400 hover:underline">Start Shopping</button>
+                        </div>
+                    </div>
+
+                    <!-- Sell Request Tab -->
+                    <div id="tab-sell-request" class="dash-content hidden">
+                        <h3 class="font-serif text-2xl text-white mb-6">Request Submission</h3>
+                        <div class="bg-dark-700 p-6 rounded border border-gray-600 max-w-lg">
+                            <div class="mb-4">
+                                <label class="block text-gray-400 text-sm mb-2">Artwork Title</label>
+                                <input type="text" class="w-full bg-dark-900 border border-gray-600 rounded p-2 text-white" placeholder="e.g. The Starry Night">
+                            </div>
+                            <div class="mb-4">
+                                <label class="block text-gray-400 text-sm mb-2">Price (USD)</label>
+                                <input type="number" class="w-full bg-dark-900 border border-gray-600 rounded p-2 text-white" placeholder="5000">
+                            </div>
+                            <div class="mb-4">
+                                <label class="block text-gray-400 text-sm mb-2">Description</label>
+                                <textarea class="w-full bg-dark-900 border border-gray-600 rounded p-2 text-white" rows="3"></textarea>
+                            </div>
+                            <button class="w-full bg-gold-600 hover:bg-gold-500 text-white py-2 rounded">Submit for Review</button>
+                        </div>
+                    </div>
+
+                    <!-- Notifications Tab -->
+                    <div id="tab-notifications" class="dash-content hidden">
+                        <h3 class="font-serif text-2xl text-white mb-6">Notifications</h3>
+                        <div class="space-y-4">
+                            <div class="p-4 bg-dark-700 rounded border-l-4 border-green-500">
+                                <p class="text-white">Welcome to Lumière Gallery!</p>
+                                <p class="text-xs text-gray-400 mt-1">2 hours ago</p>
+                            </div>
+                            <div class="p-4 bg-dark-700 rounded border-l-4 border-gold-500">
+                                <p class="text-white">New notification: Inventory update available.</p>
+                                <p class="text-xs text-gray-400 mt-1">1 day ago</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: ADMIN DASHBOARD -->
+        <section id="admin-dashboard" class="hidden max-w-7xl mx-auto px-4 py-12 animate-fade-in">
+            <h2 class="font-serif text-4xl text-white mb-8">Admin Control Panel</h2>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+                <!-- Admin Sidebar -->
+                <div class="lg:col-span-1 space-y-2">
+                    <button onclick="switchAdminTab('inventory')" class="admin-tab w-full text-left px-4 py-3 rounded bg-dark-800 border-l-4 border-gold-500 text-gold-400 font-bold">Inventory</button>
+                    <button onclick="switchAdminTab('requests')" class="admin-tab w-full text-left px-4 py-3 rounded bg-dark-800 border-l-4 border-transparent hover:border-gray-500 text-gray-300">Pending Requests</button>
+                    <button onclick="switchAdminTab('users')" class="admin-tab w-full text-left px-4 py-3 rounded bg-dark-800 border-l-4 border-transparent hover:border-gray-500 text-gray-300">Manage Users</button>
+                    <button onclick="switchAdminTab('reports')" class="admin-tab w-full text-left px-4 py-3 rounded bg-dark-800 border-l-4 border-transparent hover:border-gray-500 text-gray-300">Reports</button>
+                </div>
+
+                <!-- Admin Content -->
+                <div class="lg:col-span-3 bg-dark-800 p-8 rounded shadow-inner min-h-[500px]">
+                    
+                    <!-- Inventory Tab -->
+                    <div id="admin-tab-inventory" class="admin-content">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="font-serif text-2xl text-white">All Artwork Inventory</h3>
+                            <button onclick="openModal('add-art-modal')" class="bg-dark-700 hover:bg-gold-600 text-white px-4 py-2 rounded text-sm">Add New Item</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-gray-400">
+                                <thead class="bg-dark-900 text-white text-xs uppercase">
+                                    <tr>
+                                        <th class="px-6 py-3">Artwork</th>
+                                        <th class="px-6 py-3">Artist</th>
+                                        <th class="px-6 py-3">Price</th>
+                                        <th class="px-6 py-3">Status</th>
+                                        <th class="px-6 py-3">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-inventory-body" class="divide-y divide-dark-700">
+                                    <!-- Injected JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Requests Tab -->
+                    <div id="admin-tab-requests" class="admin-content hidden">
+                        <h3 class="font-serif text-2xl text-white mb-6">Pending User Requests</h3>
+                        <div class="space-y-4" id="pending-requests-list">
+                            <!-- JS Injected -->
+                            <p class="text-gray-500 italic">No pending requests.</p>
+                        </div>
+                    </div>
+
+                    <!-- Reports Tab -->
+                    <div id="admin-tab-reports" class="admin-content hidden">
+                        <h3 class="font-serif text-2xl text-white mb-6">Sales Reports</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="bg-dark-700 p-6 rounded text-center">
+                                <p class="text-gray-400 text-sm">Total Sales</p>
+                                <p class="text-3xl font-serif text-gold-400 mt-2">$124,500</p>
+                            </div>
+                            <div class="bg-dark-700 p-6 rounded text-center">
+                                <p class="text-gray-400 text-sm">Items Sold</p>
+                                <p class="text-3xl font-serif text-white mt-2">42</p>
+                            </div>
+                            <div class="bg-dark-700 p-6 rounded text-center">
+                                <p class="text-gray-400 text-sm">Customers</p>
+                                <p class="text-3xl font-serif text-white mt-2">15</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: ABOUT & CONTACT -->
+        <section id="about-section" class="hidden max-w-7xl mx-auto px-4 py-16 animate-fade-in">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                <div>
+                    <h2 class="font-serif text-4xl text-white mb-6">About Lumière</h2>
+                    <p class="text-gray-300 mb-4 leading-relaxed">
+                        Lumière Online Gallery Management System is an innovative platform designed to bridge the gap between artists and collectors worldwide. We believe art should be accessible, immediate, and without the hustle of visiting physical locations.
+                    </p>
+                    <p class="text-gray-300 mb-6 leading-relaxed">
+                        Our mission is to eliminate the tedious job of maintaining records while providing a secure environment for financial transactions and free home delivery. We aim to reduce costs and time for every customer.
+                    </p>
+                    <div class="flex space-x-4">
+                        <div class="w-12 h-12 rounded-full bg-dark-800 flex items-center justify-center text-gold-500 border border-gold-500/30">
+                            <i class="fab fa-facebook-f"></i>
+                        </div>
+                        <div class="w-12 h-12 rounded-full bg-dark-800 flex items-center justify-center text-gold-500 border border-gold-500/30">
+                            <i class="fab fa-twitter"></i>
+                        </div>
+                        <div class="w-12 h-12 rounded-full bg-dark-800 flex items-center justify-center text-gold-500 border border-gold-500/30">
+                            <i class="fab fa-instagram"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="relative">
+                    <div class="absolute inset-0 bg-gold-600 transform rotate-6 opacity-20 rounded-lg"></div>
+                    <img src="https://picsum.photos/seed/sculpture/600/400" alt="About Art" class="relative w-full rounded shadow-2xl">
+                </div>
+            </div>
+        </section>
+
+        <section id="contact-section" class="hidden max-w-7xl mx-auto px-4 py-16 animate-fade-in">
+            <div class="max-w-3xl mx-auto">
+                <h2 class="font-serif text-4xl text-white mb-10 text-center">Contact Us</h2>
+                <div class="bg-dark-800 p-8 rounded shadow-lg border border-dark-700">
+                    <form onsubmit="event.preventDefault(); alert('Message sent! We will get back to you shortly.');">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <label class="block text-gray-400 text-sm mb-2">Name</label>
+                                <input type="text" class="w-full bg-dark-900 border border-gray-700 rounded p-3 text-white focus:border-gold-500 outline-none" required>
+                            </div>
+                            <div>
+                                <label class="block text-gray-400 text-sm mb-2">Email</label>
+                                <input type="email" class="w-full bg-dark-900 border border-gray-700 rounded p-3 text-white focus:border-gold-500 outline-none" required>
+                            </div>
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-gray-400 text-sm mb-2">Message</label>
+                            <textarea class="w-full bg-dark-900 border border-gray-700 rounded p-3 text-white focus:border-gold-500 outline-none" rows="5" required></textarea>
+                        </div>
+                        <button class="w-full bg-gold-600 hover:bg-gold-500 text-white font-bold py-3 rounded transition-colors">Send Message</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-dark-800 border-t border-gray-800 py-12">
+        <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-8 text-sm text-gray-400">
+            <div>
+                <h4 class="text-white font-serif text-lg mb-4">LUMIÈRE</h4>
+                <p>Elevating art through digital accessibility.</p>
+            </div>
+            <div>
+                <h4 class="text-white font-bold mb-4">Quick Links</h4>
+                <ul class="space-y-2">
+                    <li><a href="#" onclick="navigateTo('home')" class="hover:text-gold-400">Home</a></li>
+                    <li><a href="#" onclick="navigateTo('shop')" class="hover:text-gold-400">Shop</a></li>
+                    <li><a href="#" onclick="navigateTo('about')" class="hover:text-gold-400">About Us</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-white font-bold mb-4">Payment Modes</h4>
+                <div class="flex space-x-4 text-xl">
+                    <i class="fab fa-cc-visa hover:text-white cursor-pointer"></i>
+                    <i class="fab fa-cc-mastercard hover:text-white cursor-pointer"></i>
+                    <i class="fab fa-cc-paypal hover:text-white cursor-pointer"></i>
+                </div>
+                <p class="mt-4">We ensure secure payment processing.</p>
+            </div>
+            <div>
+                <h4 class="text-white font-bold mb-4">Developer Info</h4>
+                <p>Designed for Online Gallery Management System Project.</p>
+                <p class="mt-2">Free home delivery & Notifications enabled.</p>
+            </div>
+        </div>
+        <div class="text-center mt-12 text-gray-600 border-t border-gray-900 pt-8">
+            &copy; 2023 Lumière Gallery. All rights reserved.
+        </div>
+    </footer>
+
+    <!-- MODALS -->
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="fixed inset-0 z-[60] hidden">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closeModal('login-modal')"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-dark-800 w-full max-w-md p-8 rounded shadow-2xl border border-gold-500/30">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="font-serif text-2xl text-white">Login</h3>
+                <button onclick="closeModal('login-modal')" class="text-gray-400 hover:text-white"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-gray-400 text-xs uppercase mb-1">Email</label>
+                    <input type="text" id="login-email" class="w-full bg-dark-900 border border-gray-700 rounded p-2 text-white" value="user@demo.com">
+                </div>
+                <div>
+                    <label class="block text-gray-400 text-xs uppercase mb-1">Password</label>
+                    <input type="password" id="login-pass" class="w-full bg-dark-900 border border-gray-700 rounded p-2 text-white" value="password">
+                </div>
+                <button onclick="handleLogin()" class="w-full bg-gold-600 hover:bg-gold-500 text-white py-2 rounded mt-4 font-bold">Login</button>
+                <div class="text-center mt-4">
+                    <p class="text-xs text-gray-500">Demo: Use admin/admin for Admin, user/user for Customer</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="register-modal" class="fixed inset-0 z-[60] hidden">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closeModal('register-modal')"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-dark-800 w-full max-w-md p-8 rounded shadow-2xl border border-gold-500/30">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="font-serif text-2xl text-white">Join Free</h3>
+                <button onclick="closeModal('register-modal')" class="text-gray-400 hover:text-white"><i class="fas fa-times"></i></button>
+            </div>
+            <form onsubmit="handleRegister(event)">
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <input type="text" placeholder="First Name" class="bg-dark-900 border border-gray-700 rounded p-2 text-white">
+                    <input type="text" placeholder="Last Name" class="bg-dark-900 border border-gray-700 rounded p-2 text-white">
+                </div>
+                <div class="mb-4">
+                    <input type="email" placeholder="Email Address" required class="w-full bg-dark-900 border border-gray-700 rounded p-2 text-white">
+                </div>
+                <div class="mb-6">
+                    <input type="password" placeholder="Password" required class="w-full bg-dark-900 border border-gray-700 rounded p-2 text-white">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-400 text-xs uppercase mb-1">Interests (comma separated)</label>
+                    <input type="text" placeholder="Abstract, Sculpture..." class="w-full bg-dark-900 border border-gray-700 rounded p-2 text-white">
+                </div>
+                <button type="submit" class="w-full bg-white text-black hover:bg-gray-200 py-2 rounded font-bold">Create Account</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Checkout / Payment Modal -->
+    <div id="checkout-modal" class="fixed inset-0 z-[60] hidden">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closeModal('checkout-modal')"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-dark-800 w-full max-w-lg p-8 rounded shadow-2xl border border-gold-500/30">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="font-serif text-2xl text-white">Payment Method</h3>
+                <button onclick="closeModal('checkout-modal')" class="text-gray-400 hover:text-white"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="flex space-x-2 mb-6 border-b border-gray-700 pb-4">
+                <button class="flex-1 py-2 bg-dark-700 text-gold-400 border-b-2 border-gold-400">Credit Card</button>
+                <button class="flex-1 py-2 bg-dark-900 text-gray-500 hover:text-white">Net Banking</button>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-gray-400 text-xs uppercase mb-1">Card Number</label>
+                    <div class="relative">
+                        <input type="text" placeholder="0000 0000 0000 0000" class="w-full bg-dark-900 border border-gray-700 rounded p-3 text-white pl-10">
+                        <i class="fas fa-credit-card absolute left-3 top-3.5 text-gray-500"></i>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-gray-400 text-xs uppercase mb-1">Expiry</label>
+                        <input type="text" placeholder="MM/YY" class="w-full bg-dark-900 border border-gray-700 rounded p-3 text-white">
+                    </div>
+                    <div>
+                        <label class="block text-gray-400 text-xs uppercase mb-1">CVV</label>
+                        <input type="text" placeholder="123" class="w-full bg-dark-900 border border-gray-700 rounded p-3 text-white">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-6 flex justify-between items-center">
+                <div>
+                    <p class="text-gray-400 text-sm">Total Amount</p>
+                    <p class="text-2xl font-serif text-white">$<span id="checkout-total">0.00</span></p>
+                </div>
+                <button onclick="processPayment()" class="bg-gold-600 hover:bg-gold-500 text-white px-8 py-3 rounded font-bold shadow-lg">Pay Now</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Art Modal (Admin) -->
+    <div id="add-art-modal" class="fixed inset-0 z-[60] hidden">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closeModal('add-art-modal')"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-dark-800 w-full max-w-md p-8 rounded shadow-2xl border border-gold-500/30">
+             <div class="flex justify-between items-center mb-6">
+                <h3 class="font-serif text-2xl text-white">Add New Artwork</h3>
+                <button onclick="closeModal('add-art-modal')" class="text-gray-400 hover:text-white"><i class="fas fa-times"></i></button>
+            </div>
+            <form onsubmit="event.preventDefault(); addNewArt(); closeModal('add-art-modal');">
+                <div class="mb-4">
+                    <label class="block text-gray-400 text-xs uppercase mb-1">Artwork Title</label>
+                    <input type="text" id="new-art-title" class="w-full bg-dark-900 border border-gray-700 rounded p-2 text-white" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-400 text-xs uppercase mb-1">Price (USD)</label>
+                    <input type="number" id="new-art-price" class="w-full bg-dark-900 border border-gray-700 rounded p-2 text-white" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-400 text-xs uppercase mb-1">Artist Name</label>
+                    <input type="text" id="new-art-artist" class="w-full bg-dark-900 border border-gray-700 rounded p-2 text-white" required>
+                </div>
+                <button class="w-full bg-white text-black py-2 rounded font-bold hover:bg-gray-200">Add to Inventory</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-4 right-4 bg-dark-800 border-l-4 border-gold-500 text-white px-6 py-4 rounded shadow-xl transform translate-y-20 opacity-0 transition-all duration-300 z-[70] flex items-center">
+        <i class="fas fa-check-circle text-gold-500 mr-3"></i>
+        <span id="toast-message">Operation successful</span>
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- State Management ---
+        const state = {
+            currentUser: null, // { name, role: 'customer' | 'admin' }
+            cart: [],
+            inventory: [
+                { id: 1, title: "Eternal Silence", artist: "Elena Fisher", price: 1200, image: "https://picsum.photos/seed/art1/400/500" },
+                { id: 2, title: "Urban Chaos", artist: "Marcus Reed", price: 850, image: "https://picsum.photos/seed/art2/400/500" },
+                { id: 3, title: "The Golden Hour", artist: "Sarah Chen", price: 2400, image: "https://picsum.photos/seed/art3/400/500" },
+                { id: 4, title: "Abstract Mind", artist: "John Doe", price: 1500, image: "https://picsum.photos/seed/art4/400/500" },
+                { id: 5, title: "Stone Memory", artist: "Aisha M.", price: 3200, image: "https://picsum.photos/seed/art5/400/500" },
+                { id: 6, title: "Neon Dreams", artist: "Cyber Punk", price: 900, image: "https://picsum.photos/seed/art6/400/500" },
+            ],
+            requests: [] 
+        };
+
+        // --- Navigation ---
+        function navigateTo(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+            
+            // Show target section
+            const target = document.getElementById(sectionId + '-section');
+            if (target) {
+                target.classList.remove('hidden');
+                window.scrollTo(0, 0);
+            }
+
+            // Close mobile menu if open
+            document.getElementById('mobile-menu').classList.add('hidden');
+
+            // Special loading logic
+            if (sectionId === 'shop') renderShopItems();
+            if (sectionId === 'new-art') renderNewArt();
+            if (sectionId === 'admin-dashboard') renderAdminInventory();
+        }
+
+        // --- Authentication ---
+        function handleLogin() {
+            const email = document.getElementById('login-email').value;
+            const pass = document.getElementById('login-pass').value;
+
+            if (email.includes('admin')) {
+                state.currentUser = { name: 'Admin User', role: 'admin' };
+                showToast('Welcome back, Administrator');
+                toggleAuthUI(true);
+                navigateTo('admin-dashboard');
+            } else {
+                state.currentUser = { name: 'John Doe', role: 'customer' };
+                showToast('Welcome to Lumière, John!');
+                toggleAuthUI(true);
+                navigateTo('customer-dashboard');
+            }
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            showToast('Registration Successful! Please Login.');
+            closeModal('register-modal');
+        }
+
+        function logout() {
+            state.currentUser = null;
+            state.cart = [];
+            updateCartCount();
+            toggleAuthUI(false);
+            navigateTo('home');
+            showToast('Logged out successfully');
+        }
+
+        function toggleAuthUI(isLoggedIn) {
+            const authButtons = document.getElementById('auth-buttons');
+            const userMenu = document.getElementById('user-menu');
+            const dashboardLink = document.getElementById('dashboard-link');
+            
+            if (isLoggedIn) {
+                authButtons.classList.add('hidden');
+                userMenu.classList.remove('hidden');
+                userMenu.classList.add('flex');
+                dashboardLink.href = `#${state.currentUser.role}-dashboard`;
+                document.getElementById('welcome-msg').innerText = `Hi, ${state.currentUser.name.split(' ')[0]}`;
+            } else {
+                authButtons.classList.remove('hidden');
+                userMenu.classList.add('hidden');
+                userMenu.classList.remove('flex');
+            }
+        }
+
+        // --- Shop & Rendering ---
+        function renderShopItems() {
+            const grid = document.getElementById('shop-grid');
+            const searchTerm = document.getElementById('search-input').value.toLowerCase();
+            
+            grid.innerHTML = '';
+            
+            state.inventory.forEach(item => {
+                if (item.title.toLowerCase().includes(searchTerm) || item.artist.toLowerCase().includes(searchTerm)) {
+                    grid.innerHTML += `
+                        <div class="bg-dark-800 rounded shadow-lg overflow-hidden border border-dark-700 card-hover-effect group">
+                            <div class="relative overflow-hidden h-64">
+                                <img src="${item.image}" alt="${item.title}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                                <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center space-x-2">
+                                    <button onclick="addToCart(${item.id})" class="bg-gold-600 text-white px-3 py-1 rounded text-sm hover:bg-gold-500">Add to Cart</button>
+                                    <button onclick="quickView(${item.id})" class="bg-dark-800 text-white px-3 py-1 rounded text-sm hover:bg-white hover:text-black"><i class="fas fa-eye"></i></button>
+                                </div>
+                            </div>
+                            <div class="p-4">
+                                <h3 class="font-serif text-xl text-white">${item.title}</h3>
+                                <p class="text-gray-400 text-sm mb-2">by ${item.artist}</p>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gold-500 font-bold text-lg">$${item.price}</span>
+                                    <span class="text-xs text-green-400 border border-green-400/30 px-2 py-0.5 rounded">In Stock</span>
+                                </div>
+                                <div class="mt-4 pt-4 border-t border-dark-700 flex items-center text-xs text-gray-500">
+                                    <i class="fas fa-truck mr-1"></i> Free Home Delivery
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+        }
+
+        function renderNewArt() {
+            const grid = document.getElementById('new-art-grid');
+            // Just taking the last 4 items for demo
+            const newItems = state.inventory.slice(0, 4);
+            grid.innerHTML = '';
+            newItems.forEach(item => {
+                grid.innerHTML += `
+                    <div class="group relative rounded overflow-hidden shadow-lg border border-dark-700">
+                         <img src="${item.image}" class="w-full h-full object-cover">
+                         <div class="absolute inset-0 bg-gradient-to-t from-dark-900 via-transparent to-transparent opacity-90">
+                             <div class="absolute bottom-0 left-0 p-4">
+                                 <h4 class="font-serif text-white text-lg">${item.title}</h4>
+                                 <p class="text-gold-400 text-sm">New Arrival</p>
+                             </div>
+                         </div>
+                    </div>
+                `;
+            });
+        }
+
+        // --- Cart & Checkout ---
+        function addToCart(id) {
+            const item = state.inventory.find(i => i.id === id);
+            state.cart.push(item);
+            updateCartCount();
+            showToast(`Added "${item.title}" to cart`);
+        }
+
+        function updateCartCount() {
+            document.getElementById('cart-count').innerText = state.cart.length;
+        }
+
+        function navigateToCheckout() {
+            if (state.cart.length === 0) {
+                showToast('Your cart is empty!');
+                return;
+            }
+            const total = state.cart.reduce((sum, item) => sum + item.price, 0);
+            document.getElementById('checkout-total').innerText = total.toFixed(2);
+            openModal('checkout-modal');
+        }
+
+        function processPayment() {
+            closeModal('checkout-modal');
+            state.cart = [];
+            updateCartCount();
+            showToast('Payment Successful! Art will be shipped soon.');
+        }
+
+        // --- Admin Functions ---
+        function switchAdminTab(tabName) {
+            // Update buttons
+            document.querySelectorAll('.admin-tab').forEach(btn => {
+                btn.classList.remove('border-gold-500', 'text-gold-400', 'font-bold');
+                btn.classList.add('border-transparent', 'text-gray-300');
+            });
+            event.currentTarget.classList.remove('border-transparent', 'text-gray-300');
+            event.currentTarget.classList.add('border-gold-500', 'text-gold-400', 'font-bold');
+
+            // Update content
+            document.querySelectorAll('.admin-content').forEach(content => content.classList.add('hidden'));
+            document.getElementById(`admin-tab-${tabName}`).classList.remove('hidden');
+        }
+
+        function renderAdminInventory() {
+            const tbody = document.getElementById('admin-inventory-body');
+            tbody.innerHTML = '';
+            state.inventory.forEach(item => {
+                tbody.innerHTML += `
+                    <tr class="hover:bg-dark-700 transition-colors">
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="flex items-center">
+                                <img class="h-8 w-8 rounded-full object-cover" src="${item.image}" alt="">
+                                <div class="ml-4">
+                                    <div class="text-sm font-medium text-white">${item.title}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm">${item.artist}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm">$${item.price}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-900 text-green-300">
+                                Active
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <a href="#" class="text-gold-400 hover:text-white">Edit</a>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function addNewArt() {
+            const title = document.getElementById('new-art-title').value;
+            const price = parseFloat(document.getElementById('new-art-price').value);
+            const artist = document.getElementById('new-art-artist').value;
+            
+            const newItem = {
+                id: Date.now(),
+                title: title,
+                artist: artist,
+                price: price,
+                image: `https://picsum.photos/seed/${Date.now()}/400/500`
+            };
+            
+            state.inventory.unshift(newItem);
+            renderAdminInventory();
+            showToast('New artwork added to inventory!');
+        }
+
+        // --- Customer Functions ---
+        function switchDashTab(tabName) {
+            document.querySelectorAll('.dash-tab').forEach(btn => {
+                btn.classList.remove('border-gold-500', 'text-gold-400');
+                btn.classList.add('border-transparent', 'text-gray-300');
+            });
+            event.currentTarget.classList.remove('border-transparent', 'text-gray-300');
+            event.currentTarget.classList.add('border-gold-500', 'text-gold-400');
+
+            document.querySelectorAll('.dash-content').forEach(content => content.classList.add('hidden'));
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+        }
+
+        // --- Utilities ---
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').innerText = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        function quickView(id) {
+            const item = state.inventory.find(i => i.id === id);
+            alert(`Quick View:\nTitle: ${item.title}\nArtist: ${item.artist}\nPrice: $${item.price}`);
+        }
+
+        // --- Initialization ---
+        window.onload = function() {
+            renderShopItems();
+            // Add event listener for nav button in user menu
+            document.getElementById('dashboard-link').addEventListener('click', (e) => {
+                e.preventDefault();
+                if(state.currentUser.role === 'admin') navigateTo('admin-dashboard');
+                else navigateTo('customer-dashboard');
+            });
+        };
+
+    </script>
+</body>
+</html>
